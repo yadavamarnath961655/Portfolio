@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amarnath Yadav | 3D Digital Space Portfolio</title>
+    <!-- Load Tailwind CSS from CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Three.js from CDN for 3D rendering -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Configure Tailwind for Inter font and custom colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#4f46e5', // Indigo 600
+                        'secondary': '#374151', // Gray 700
+                        'dark-bg': '#0f172a', // Slate 900 (Used for overlay text background)
+                        'dark-card': '#1e293b', // Slate 800
+                        'dark-text': '#f1f5f9', // Slate 100
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* CRITICAL CSS for 3D setup */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000; /* Black background behind canvas */
+            color: #f1f5f9;
+            scroll-behavior: smooth;
+            overflow-x: hidden; /* Prevent horizontal scroll */
+        }
+        #three-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1; /* Below the content overlay */
+        }
+        #content-overlay {
+            position: relative;
+            z-index: 10; /* Above the canvas */
+            min-height: 100vh; /* Ensure the overlay is tall enough to scroll */
+            padding-bottom: 5rem;
+            /* Allow the 3D background to show through the padding */
+        }
+
+        /* Portfolio Specific Styling */
+        .section-title {
+            position: relative;
+            padding-bottom: 0.5rem;
+        }
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 4rem;
+            height: 3px;
+            background-color: #4f46e5;
+            border-radius: 9999px;
+        }
+        .social-icon-link {
+            transition: transform 0.2s, color 0.2s;
+            display: inline-block;
+        }
+        .social-icon-link:hover {
+            transform: translateY(-4px) scale(1.1);
+            color: #6366f1;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- 1. THREE.JS CANVAS -->
+    <canvas id="three-canvas"></canvas>
+
+    <!-- 2. HTML CONTENT OVERLAY (Z-Index 10) -->
+    <div id="content-overlay">
+
+        <!-- Header & Navigation -->
+        <header class="sticky top-0 z-50 bg-dark-bg/80 backdrop-blur-sm border-b border-gray-800 shadow-lg">
+            <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+                <a href="#home" class="text-2xl font-bold text-primary tracking-wider">AMARNATH.DEV</a>
+                <div class="space-x-4 hidden md:flex">
+                    <a href="#about" class="text-dark-text hover:text-primary transition duration-150 ease-in-out">About</a>
+                    <a href="#skills" class="text-dark-text hover:text-primary transition duration-150 ease-in-out">Skills</a>
+                    <a href="#projects" class="text-dark-text hover:text-primary transition duration-150 ease-in-out">Projects</a>
+                    <a href="#contact" class="text-dark-text hover:text-primary transition duration-150 ease-in-out">Contact</a>
+                </div>
+            </nav>
+        </header>
+
+        <main>
+            <!-- 1. Hero Section -->
+            <section id="home" class="pt-24 pb-32 md:pt-40 md:pb-48 text-center max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-dark-bg/50 rounded-b-xl shadow-2xl">
+                <h1 class="text-5xl md:text-7xl font-extrabold leading-tight tracking-tight mb-4">
+                    Hi, I'm <span class="text-primary">Amarnath Yadav</span>
+                </h1>
+                <p class="text-xl md:text-3xl text-gray-400 mb-8 max-w-3xl mx-auto">
+                    Passionate Web Developer and AI/ML enthusiast. Exploring the digital space through code.
+                </p>
+                <div class="flex justify-center space-x-4">
+                    <a href="#projects" class="bg-primary text-white font-semibold py-3 px-8 rounded-lg shadow-lg hover:bg-indigo-700 transition duration-300 transform hover:scale-105">
+                        View Projects
+                    </a>
+                    <a href="#contact" class="bg-dark-card border border-primary text-primary font-semibold py-3 px-8 rounded-lg hover:bg-primary/20 transition duration-300 transform hover:scale-105">
+                        Get in Touch
+                    </a>
+                </div>
+            </section>
+
+            <!-- 2. About Me Section -->
+            <section id="about" class="py-20">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-dark-card/90 p-8 md:p-12 rounded-xl shadow-2xl backdrop-blur-sm">
+                    <h2 class="text-3xl font-bold section-title mb-10">About Me</h2>
+                    
+                    <div class="grid md:grid-cols-3 gap-10 items-center">
+                        <div class="col-span-1 flex justify-center">
+                            <div class="w-48 h-48 bg-gray-700 rounded-full flex items-center justify-center border-4 border-primary shadow-xl">
+                                <!-- Code Icon SVG -->
+                                <svg class="w-24 h-24 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                            </div>
+                        </div>
+                        
+                        <div class="md:col-span-2 text-lg leading-relaxed text-gray-300">
+                            <p class="mb-4">Hello! I’m **Amarnath Yadav**, a passionate technologist currently pursuing my **B.Tech in Computer Science Engineering (CSE)**. I specialize in building **responsive, user-friendly web interfaces** while deeply exploring the realms of **Artificial Intelligence and Machine Learning**.</p>
+                            
+                            <p>I thrive on turning complex logic into efficient code, combining solid front-end development skills with proficiency in **Python, DSA, and SQL**. I am dedicated to continuous learning, ensuring my solutions are modern, performance-optimized, and built to solve real-world problems.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. Skills Section (AI/ML Focus) -->
+            <section id="skills" class="py-20">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-dark-card/90 p-8 md:p-12 rounded-xl shadow-2xl backdrop-blur-sm">
+                    <h2 class="text-3xl font-bold section-title mb-10">Technical Skills</h2>
+
+                    <div class="flex flex-wrap justify-center gap-4">
+                        <!-- Programming Fundamentals -->
+                        <span class="skill-badge">Python</span>
+                        <span class="skill-badge">DSA & Problem Solving</span>
+                        <span class="skill-badge">SQL</span>
+                        
+                        <!-- AI/ML/LLM Stack -->
+                        <span class="skill-badge">Machine Learning</span>
+                        <span class="skill-badge">Generative AI (Gen AI)</span>
+                        <span class="skill-badge">LLM Development</span>
+                        <span class="skill-badge">Hugging Face</span>
+                        <span class="skill-badge">Langchain</span>
+                        <span class="skill-badge">LangGraph</span>
+
+                        <!-- Web Development Stack -->
+                        <span class="skill-badge">HTML5 / CSS3</span>
+                        <span class="skill-badge">JavaScript</span>
+                        <span class="skill-badge">Tailwind CSS</span>
+                        <span class="skill-badge">React (Learning)</span>
+                        <span class="skill-badge">Git/Version Control</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. Projects Section -->
+            <section id="projects" class="py-20">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-dark-card/90 p-8 md:p-12 rounded-xl shadow-2xl backdrop-blur-sm">
+                    <h2 class="text-3xl font-bold section-title mb-10">Featured Projects</h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+                        <!-- Project Card 1 (Portfolio Website) -->
+                        <div class="bg-dark-bg p-6 rounded-lg shadow-xl border border-gray-700 hover:border-primary transition duration-300 transform hover:scale-105">
+                            <h3 class="text-xl font-semibold text-primary mb-2">Personal Portfolio Website</h3>
+                            <p class="text-gray-400 mb-4">This responsive, dark-themed portfolio site, built from scratch, showcases my skills, projects, and contact information.</p>
+                            <div class="flex flex-wrap gap-2 text-sm">
+                                <span class="text-gray-500 bg-gray-800 px-3 py-1 rounded-full">HTML</span>
+                                <span class="text-gray-500 bg-gray-800 px-3 py-1 rounded-full">Tailwind CSS</span>
+                                <span class="text-gray-500 bg-gray-800 px-3 py-1 rounded-full">3D/Three.js</span>
+                            </div>
+                            <a href="#home" class="mt-4 inline-block text-primary hover:text-indigo-400 font-medium">View Source &rarr;</a>
+                        </div>
+                        
+                        <!-- Project Card 2 (Placeholder) -->
+                        <div class="bg-dark-bg p-6 rounded-lg shadow-xl border border-gray-700 hover:border-primary transition duration-300 transform hover:scale-105">
+                            <h3 class="text-xl font-semibold text-primary mb-2">To-Do App (React)</h3>
+                            <p class="text-gray-400 mb-4">A modern task management application featuring local storage persistence and drag-and-drop functionality, demonstrating mastery of React hooks.</p>
+                            <div class="flex flex-wrap gap-2 text-sm">
+                                <span class="text-gray-500 bg-gray-800 px-3 py-1 rounded-full">React</span>
+                                <span class="text-gray-500 bg-gray-800 px-3 py-1 rounded-full">JavaScript</span>
+                            </div>
+                            <a href="#" class="mt-4 inline-block text-primary hover:text-indigo-400 font-medium">View Live Demo &rarr;</a>
+                        </div>
+                        
+                        <!-- Project Card 3 (Placeholder) -->
+                        <div class="bg-dark-bg p-6 rounded-lg shadow-xl border border-gray-700 hover:border-primary transition duration-300 transform hover:scale-105">
+                            <h3 class="text-xl font-semibold text-primary mb-2">Data Visualization Dashboard</h3>
+                            <p class="text-gray-400 mb-4">A frontend dashboard designed to display complex data sets clearly and interactively, focusing on performance and accessibility.</p>
+                            <div class="flex flex-wrap gap-2 text-sm">
+                                <span class="text-gray-500 bg-gray-800 px-3 py-1 rounded-full">D3.js</span>
+                                <span class="text-gray-500 bg-gray-800 px-3 py-1 rounded-full">Responsiveness</span>
+                            </div>
+                            <a href="#" class="mt-4 inline-block text-primary hover:text-indigo-400 font-medium">View on GitHub &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. Contact Section -->
+            <section id="contact" class="py-20">
+                <div class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 text-center bg-dark-card/90 p-10 rounded-xl shadow-2xl border border-gray-800 backdrop-blur-sm">
+                    <h2 class="text-3xl font-bold section-title inline-block mb-6">Get In Touch</h2>
+                    
+                    <p class="text-gray-400 mb-8">Ready to start a project or just want to say hello? The easiest way is via email or connect with me on social media!</p>
+
+                    <!-- Primary Contact: Email and Mobile -->
+                    <div class="mb-10 space-y-4">
+                        <p class="flex items-center justify-center text-lg font-medium text-dark-text">
+                            <!-- Email Icon SVG -->
+                            <svg class="w-6 h-6 mr-3 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                            <a href="mailto:amarnath961655@gmail.com" class="hover:text-primary transition">amarnath961655@gmail.com</a>
+                        </p>
+                        <p class="flex items-center justify-center text-lg font-medium text-dark-text">
+                            <!-- Phone Icon SVG -->
+                            <svg class="w-6 h-6 mr-3 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.5 10c0 1.933-1.567 3.5-3.5 3.5s-3.5-1.567-3.5-3.5 1.567-3.5 3.5-3.5 3.5 1.567 3.5 3.5zM12 17.5a6 6 0 006-6c0-3.3137-2.6863-6-6-6s-6 2.6863-6 6a6 6 0 006 6z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 17.5a2.5 2.5 0 00-5 0h5z"></path></svg>
+                            <a href="tel:7080902338" class="hover:text-primary transition">+91 70809 02338</a>
+                        </p>
+                    </div>
+
+                    <!-- Secondary Contact: Social Icons -->
+                    <h3 class="text-xl font-semibold mb-6 text-primary">Let's Connect!</h3>
+                    <div class="flex justify-center space-x-6 text-gray-400">
+                        <!-- GitHub -->
+                        <a href="https://github.com/amarnath" target="_blank" aria-label="GitHub Profile" class="social-icon-link">
+                            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2.00002C6.47715 2.00002 2 6.47718 2 12.0001C2 16.484 4.87329 20.2109 8.87883 21.579C9.3879 21.6738 9.57723 21.3715 9.57723 21.1158C9.57723 20.8953 9.57723 20.0886 9.57723 19.3491C6.77661 19.986 5.8671 18.0645 5.8671 18.0645C5.40451 16.9048 4.70014 16.6025 4.70014 16.6025C3.77196 15.9656 4.76725 15.9897 4.76725 15.9897C5.7954 16.0617 6.33129 16.9712 6.51996 17.2957C7.62565 19.1678 9.42994 18.673 10.1256 18.3707C10.2329 17.653 10.5134 17.1583 10.7672 16.8845C8.42878 16.6288 5.92389 15.7005 5.92389 11.6677C5.92389 10.4633 6.34752 9.50853 7.03194 8.75161C6.91277 8.48934 6.45018 7.21405 7.15654 5.48514C7.15654 5.48514 8.05834 5.20129 9.57723 6.22944C10.4284 5.99615 11.3303 5.87532 12 5.87532C12.6697 5.87532 13.5716 5.99615 14.4227 6.22944C15.9416 5.20129 16.8434 5.48514 16.8434 5.48514C17.5498 7.21405 17.0872 8.48934 16.968 8.75161C17.6525 9.50853 18.0761 10.4633 18.0761 11.6677C18.0761 15.7005 15.5712 16.6178 13.2328 16.8845C13.6063 17.209 13.9452 17.8935 13.9452 19.0069C13.9452 20.6133 13.9452 21.2001 13.9452 21.4334C13.9452 21.6891 14.1345 21.9834 14.6436 21.8887C18.6491 20.5207 21.5224 16.484 21.5224 12.0001C21.5224 6.47718 17.0452 2.00002 12 2.00002Z"/></svg>
+                        </a>
+                        <!-- LinkedIn -->
+                        <a href="https://linkedin.com/in/amarnath" target="_blank" aria-label="LinkedIn Profile" class="social-icon-link">
+                            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M16 8C17.6569 8 19 9.34315 19 11V21H16V11C16 10.4477 15.5523 10 15 10C14.4477 10 14 10.4477 14 11V21H11V11C11 9.34315 12.3431 8 14 8H16Z"/><path d="M5 21H8V11H5V21Z"/><path d="M6.5 7C7.32843 7 8 6.32843 8 5.5C8 4.67157 7.32843 4 6.5 4C5.67157 4 5 4.67157 5 5.5C5 6.32843 5.67157 7 6.5 7Z"/></svg>
+                        </a>
+                        <!-- Instagram -->
+                        <a href="https://instagram.com/amarnath" target="_blank" aria-label="Instagram Profile" class="social-icon-link">
+                            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 3C7.0315 3 3 7.0315 3 12C3 16.9685 7.0315 21 12 21C16.9685 21 21 16.9685 21 12C21 7.0315 16.9685 3 12 3ZM6.5 12C6.5 10.6193 7.61929 9.5 9 9.5H15C16.3807 9.5 17.5 10.6193 17.5 12C17.5 13.3807 16.3807 14.5 15 14.5H9C7.61929 14.5 6.5 13.3807 6.5 12ZM15 7.5C14.4477 7.5 14 7.05228 14 6.5C14 5.94772 14.4477 5.5 15 5.5C15.5523 5.5 16 5.94772 16 6.5C16 7.05228 15.5523 7.5 15 7.5ZM12 8.5C13.933 8.5 15.5 10.067 15.5 12C15.5 13.933 13.933 15.5 12 15.5C10.067 15.5 8.5 13.933 8.5 12C8.5 10.067 10.067 8.5 12 8.5Z"/></svg>
+                        </a>
+                        <!-- Facebook -->
+                        <a href="https://facebook.com/amarnath" target="_blank" aria-label="Facebook Profile" class="social-icon-link">
+                             <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.47715 2 2 6.47715 2 12C2 17.025 5.66412 21.2319 10.5 21.916V14.9999H8V12H10.5V9.9999C10.5 7.9199 11.6641 6.9999 13.5 6.9999H16V9.9999H14C13.5523 9.9999 13.5 10.4476 13.5 10.9999V12H16.5L16 14.9999H13.5V21.916C18.3359 21.2319 22 17.025 22 12C22 6.47715 17.5228 2 12 2Z"/></svg>
+                        </a>
+                    </div>
+                    
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-dark-bg/80 border-t border-gray-800 mt-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-gray-500 text-sm">
+                <p>&copy; 2025 Amarnath Yadav. Built with Three.js, HTML, and Tailwind CSS.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- JavaScript for Three.js and Dynamic Styling -->
+    <script>
+        // --- 2D STYLING ---
+        const skillBadges = document.querySelectorAll('.skill-badge');
+        skillBadges.forEach(badge => {
+            badge.className = 'px-4 py-2 bg-primary/20 text-primary font-medium rounded-full text-sm transition duration-300 hover:bg-primary hover:text-white cursor-pointer';
+        });
+
+        // --- THREE.JS SETUP ---
+        let scene, camera, renderer, particles, dataCube; // Added dataCube
+        let mouseX = 0, mouseY = 0;
+        const windowHalfX = window.innerWidth / 2;
+        const windowHalfY = window.innerHeight / 2;
+
+        function init() {
+            const canvas = document.getElementById('three-canvas');
+            
+            // 1. Scene setup
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x0f172a, 0.0009); // Subtle dark fog
+
+            // 2. Camera setup
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 5;
+
+            // 3. Renderer setup
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.setClearColor(0x0f172a, 0); // Transparent background to let CSS body color show (if needed)
+            
+            // 4. Lighting - CRUCIAL for 3D elements
+            const ambientLight = new THREE.AmbientLight(0x404040, 5); // soft white light
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 2);
+            directionalLight.position.set(5, 10, 5);
+            scene.add(directionalLight);
+
+
+            // 5. Dynamic Data Visualization Object (Icosahedron)
+            const geometryData = new THREE.IcosahedronGeometry(0.8, 0); // Size 0.8
+            const materialData = new THREE.MeshPhongMaterial({
+                color: 0x4f46e5, // primary color
+                emissive: 0x1f293b,
+                shininess: 10,
+                wireframe: false,
+                transparent: true,
+                opacity: 0.9
+            });
+            dataCube = new THREE.Mesh(geometryData, materialData);
+            dataCube.position.set(0, 0, 0); // Centered in 3D space
+            scene.add(dataCube);
+            
+
+            // 6. Particle System (Starfield/Data Points)
+            const particleCount = 2000;
+            const geometry = new THREE.BufferGeometry();
+            const positions = [];
+            const colors = [];
+            const color = new THREE.Color();
+            
+            for (let i = 0; i < particleCount; i++) {
+                // Position particles randomly in a large cube
+                const x = (Math.random() - 0.5) * 200;
+                const y = (Math.random() - 0.5) * 200;
+                const z = (Math.random() - 0.5) * 200;
+                positions.push(x, y, z);
+
+                // Assign primary color (Indigo) with slight variation
+                color.setHSL(0.66 + Math.random() * 0.05, 1, 0.6 + Math.random() * 0.2);
+                colors.push(color.r, color.g, color.b);
+            }
+
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+
+            const material = new THREE.PointsMaterial({
+                size: 0.1,
+                vertexColors: true,
+                sizeAttenuation: true,
+                transparent: true,
+                opacity: 0.8,
+                depthWrite: false // Improves blending
+            });
+
+            particles = new THREE.Points(geometry, material);
+            scene.add(particles);
+
+            // 7. Event Listeners
+            window.addEventListener('resize', onWindowResize, false);
+            document.addEventListener('mousemove', onDocumentMouseMove, false);
+            document.addEventListener('touchmove', onDocumentTouchMove, false);
+
+            animate();
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function onDocumentMouseMove(event) {
+            mouseX = event.clientX - windowHalfX;
+            mouseY = event.clientY - windowHalfY;
+        }
+
+        function onDocumentTouchMove(event) {
+            if (event.touches.length === 1) {
+                event.preventDefault();
+                mouseX = event.touches[0].pageX - windowHalfX;
+                mouseY = event.touches[0].pageY - windowHalfY;
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // 1. Camera Movement (Subtle parallax effect based on mouse position)
+            const targetX = mouseX * 0.001;
+            const targetY = mouseY * 0.001;
+
+            camera.rotation.y += (targetX - camera.rotation.y) * 0.05;
+            camera.rotation.x += (targetY - camera.rotation.x) * 0.05;
+
+            // 2. Particle Movement (Starfield/Data flow)
+            particles.rotation.y += 0.0005;
+            particles.rotation.x += 0.0001;
+            
+            // 3. Data Cube Movement (Spinning Visual Element)
+            dataCube.rotation.x += 0.005;
+            dataCube.rotation.y += 0.008;
+            dataCube.rotation.z += 0.003;
+
+            // 4. Render the scene
+            renderer.render(scene, camera);
+        }
+
+        // Start the Three.js experience on window load
+        window.onload = function () {
+            init();
+        }
+    </script>
+</body>
+</html>
